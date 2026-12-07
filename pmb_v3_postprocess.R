@@ -7,7 +7,7 @@
 #   * Figure 2 data: opportunity capture per replication for the four learners
 #   * Table 2: mean and SD of conversions
 #   * Table 3: mean and SD of opportunity capture
-#   * Table 4: paired Wilcoxon signed-rank tests (H1 and H2)
+#   * Table 4: paired Wilcoxon signed-rank tests (H1 and H2, both one-sided)
 #   * Table 5: decomposition of the gap to the oracle
 # and writes them all to one Excel workbook, one sheet per item.
 #
@@ -79,8 +79,15 @@ table2 <- summ(results)
 table3 <- summ(capture)
 
 # ---- 5. Table 4: paired Wilcoxon signed-rank tests ----------------------------
-# Same tests as the original analysis: one-sample tests on the paired
-# differences; H1 two-sided, H2 one-sided (greater).
+# One-sample tests on the paired differences, all one-sided (greater):
+#   H1 (directional): a learning model captures a smaller share of the
+#      available opportunity under rotation, i.e. fixed minus rotation > 0.
+#   H2: the rotation oracle achieves more conversions, i.e. rotation minus
+#      fixed > 0.
+# One-sided tests give a lower confidence bound only; ci_upper is therefore
+# Inf and is reported in the paper as "... or more".
+# (The first submission tested H1 two-sided; the hypothesis was restated
+# directionally at the reviewer's request. V is unchanged.)
 test_row <- function(comparison, hypothesis, d, alternative) {
   t <- wilcox.test(d, alternative = alternative, conf.int = TRUE)
   data.frame(comparison, hypothesis,
@@ -92,9 +99,9 @@ test_row <- function(comparison, hypothesis, d, alternative) {
 }
 table4 <- rbind(
   test_row("Ridge opportunity capture, fixed minus rotation", "H1",
-           capture$`fixed-ridge-capture` - capture$`rotation-ridge-capture`, "two.sided"),
+           capture$`fixed-ridge-capture` - capture$`rotation-ridge-capture`, "greater"),
   test_row("Two-way opportunity capture, fixed minus rotation", "H1",
-           capture$`fixed-twoway-capture` - capture$`rotation-twoway-capture`, "two.sided"),
+           capture$`fixed-twoway-capture` - capture$`rotation-twoway-capture`, "greater"),
   test_row("Oracle conversions, rotation minus fixed", "H2",
            results$`rotation-oracle` - results$`fixed-oracle`, "greater"))
 
